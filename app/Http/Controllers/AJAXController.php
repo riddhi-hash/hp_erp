@@ -72,6 +72,17 @@ class AJAXController extends Controller
 
                 // 5. Manually validate if the column exists to bypass Schema::hasColumn()
                 try {
+                    //check table has deleted_at
+                    $hasDeletedAt = DB::table('information_schema.columns')
+                        ->where('table_schema', DB::raw('DATABASE()'))
+                        ->where('table_name', $table)
+                        ->where('column_name', 'deleted_at')
+                        ->exists();
+
+                    if ($hasDeletedAt) {
+                        $query->whereNull('deleted_at');
+                    }
+                    // other column
                     $columnExists = DB::table('information_schema.columns')
                         ->where('table_schema', DB::raw('DATABASE()'))
                         ->where('table_name', $table)
@@ -743,14 +754,14 @@ class AJAXController extends Controller
 
     public function getSkillCompetency(Request $request)
     {
-        $subInstituteId = $request->get('sub_institute_id', 3); // default 3
+        $subInstituteId = $request->get('sub_institute_id', 4); // default 3
 
         $jobRoles = DB::table('s_user_jobrole')
             ->select('jobrole')
             ->where('sub_institute_id', $subInstituteId)
             ->distinct()
             ->inRandomOrder()
-            ->limit(50)
+            ->limit(500)
             ->pluck('jobrole'); // Use pluck if you only need an array of jobrole names
 
         $data = DB::table('s_skill_knowledge_ability as s')
