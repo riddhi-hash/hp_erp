@@ -761,7 +761,7 @@ class AJAXController extends Controller
             ->where('sub_institute_id', $subInstituteId)
             ->distinct()
             ->inRandomOrder()
-            ->limit(500)
+            ->limit(100)
             ->pluck('jobrole'); // Use pluck if you only need an array of jobrole names
 
         $data = DB::table('s_skill_knowledge_ability as s')
